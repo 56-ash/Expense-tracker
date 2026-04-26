@@ -9,6 +9,9 @@ type HistoryItemProps = {
   id: string;
   dateCreated: string;
   category: string;
+  isRecurring?: boolean;
+  recurringGroupId?: string;
+  recurringMonth?: number;
 };
 
 const HistoryItem = ({
@@ -17,7 +20,10 @@ const HistoryItem = ({
   type,
   id,
   dateCreated,
-  category
+  category,
+  isRecurring,
+  recurringGroupId,
+  recurringMonth,
 }: HistoryItemProps) => {
   const [opened, setOpened] = useState(false);
   // #69DB7C is green.4 and #FF8787 is red.4.
@@ -35,6 +41,9 @@ const HistoryItem = ({
         dateCreated={dateCreated}
         id={id}
         category={category}
+        isRecurring={isRecurring}
+        recurringGroupId={recurringGroupId}
+        recurringMonth={recurringMonth}
       />
       <Card
         shadow="sm"
@@ -44,15 +53,23 @@ const HistoryItem = ({
           justifyContent: "space-between",
           alignItems: "center",
           borderRight: `4px solid ${color}`,
+          borderLeft: isRecurring ? `4px solid #4C6EF5` : undefined,
         }}
         onClick={() => {
           setOpened(true);
         }}
       >
-        <Text weight={500} size={15}>
-          {/* Truncate the label if its length exceeds 44 characters */}
-          {label.length > 44 ? label.slice(0, 44) + "..." : label}
-        </Text>
+        <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+          {isRecurring && (
+            <Text size={11} color="#4C6EF5" weight={600}>
+              🔄 Monthly ({recurringMonth !== undefined ? recurringMonth + 1 : "?"}/6)
+            </Text>
+          )}
+          <Text weight={500} size={15}>
+            {/* Truncate the label if its length exceeds 44 characters */}
+            {label.length > 44 ? label.slice(0, 44) + "..." : label}
+          </Text>
+        </div>
         <Text size={15} color={color} weight={500}>
           {/* Display the correct sign based on the type of transaction */}
           {type === "Budget" || type === "Expenses Reset" ? "+" : "-"}$

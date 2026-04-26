@@ -43,6 +43,9 @@ const HistoryStack = () => {
                 type={item.type}
                 dateCreated={item.dateCreated}
                 category={item.category}
+                isRecurring={item.isRecurring}
+                recurringGroupId={item.recurringGroupId}
+                recurringMonth={item.recurringMonth}
               />
             );
           })}

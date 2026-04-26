@@ -12,6 +12,9 @@ type HistoryModalProps = {
   id: string;
   type: string;
   category: string;
+  isRecurring?: boolean;
+  recurringGroupId?: string;
+  recurringMonth?: number;
 };
 
 const HistoryModal = ({
@@ -23,11 +26,55 @@ const HistoryModal = ({
   type,
   id,
   category,
+  isRecurring,
+  recurringGroupId,
+  recurringMonth,
 }: HistoryModalProps) => {
-  const { deleteHistoryElement } = useContext(HistoryContext);
+  const { deleteHistoryElement, deleteRecurringGroup } = useContext(HistoryContext);
   const { subtractCategoryAmount, addCategory } = useContext(
     CategoriesContext
   );
+
+  const handleDeleteSingle = () => {
+    deleteHistoryElement(id);
+    if (type === "Expenses Reset") {
+      addCategory({
+        label: "Uncategorized",
+        amount: amount,
+        id: crypto.randomUUID(),
+      });
+    } else if (type === "Budget Reset") {
+      addCategory({
+        label: "Budget",
+        amount: amount,
+        id: crypto.randomUUID(),
+      });
+    }
+    subtractCategoryAmount(category, amount);
+    setOpened(false);
+  };
+
+  const handleDeleteGroup = () => {
+    if (!recurringGroupId) return;
+    const deletedElements = deleteRecurringGroup(recurringGroupId);
+    deletedElements.forEach((element) => {
+      if (element.type === "Expenses Reset") {
+        addCategory({
+          label: "Uncategorized",
+          amount: element.amount,
+          id: crypto.randomUUID(),
+        });
+      } else if (element.type === "Budget Reset") {
+        addCategory({
+          label: "Budget",
+          amount: element.amount,
+          id: crypto.randomUUID(),
+        });
+      }
+      subtractCategoryAmount(element.category, element.amount);
+    });
+    setOpened(false);
+  };
 
   return (
     <Modal
@@ -59,12 +106,26 @@ const HistoryModal = ({
       <Text>
         <span style={{ fontWeight: "bold" }}>ID:</span> {id}
       </Text>
+      {isRecurring && (
+        <>
+          <Text mt={10} size="lg" color="#4C6EF5" weight={600}>
+            🔄 This is a Monthly Recurring Transaction
+          </Text>
+          <Text>
+            <span style={{ fontWeight: "bold" }}>Instance:</span> Month {recurringMonth !== undefined ? recurringMonth + 1 : "?"} of 6
+          </Text>
+          <Text>
+            <span style={{ fontWeight: "bold" }}>Group ID:</span> {recurringGroupId}
+          </Text>
+        </>
+      )}
       <div
         style={{
           display: "flex",
-          gap: "20px",
+          gap: "10px",
           alignItems: "center",
           marginTop: "30px",
+          flexWrap: "wrap",
         }}
       >
         <Button
@@ -74,31 +135,19 @@ const HistoryModal = ({
         >
           Exit
         </Button>
+        {isRecurring && recurringGroupId && (
+          <Button
+            color="orange"
+            onClick={handleDeleteGroup}
+          >
+            Delete All 6 Instances
+          </Button>
+        )}
         <Button
           color="red"
-          onClick={() => {
-            // based on the type of transaction adjust the budget / expense amount accordingly
-            deleteHistoryElement(id);
-            if (type === "Expenses Reset") {
-              // put the returned expenses in the Uncategorized category
-              addCategory({
-                label: "Uncategorized",
-                amount: amount,
-                id: crypto.randomUUID(),
-              });
-            } else if (type === "Budget Reset") {
-              addCategory({
-                label: "Budget",
-                amount: amount,
-                id: crypto.randomUUID(),
-              });
-            }
-            // subtract the amount of the removed transaction from the category it belonged to
-            subtractCategoryAmount(category, amount);
-            setOpened(false);
-          }}
+          onClick={handleDeleteSingle}
         >
-          Delete Item
+          Delete This Item Only
         </Button>
       </div>
     </Modal>
