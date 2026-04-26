@@ -1,4 +1,4 @@
-import { Button, Divider, MultiSelect, Text, TextInput } from "@mantine/core";
+import { Button, Checkbox, Divider, MultiSelect, Text, TextInput } from "@mantine/core";
 import { useState, useContext } from "react";
 import { useNavigate } from "react-router-dom";
 import AvailableCategoriesContext from "../store/AvailableCategoriesContext";
@@ -13,13 +13,14 @@ type AvailableCategories = {
 };
 
 const AddToExpenses = () => {
-  const { addHistoryElement } = useContext(HistoryContext);
+  const { addHistoryElement, addRecurringHistoryElements } = useContext(HistoryContext);
   const { availableCategories, setAvailableCategories } = useContext(
     AvailableCategoriesContext
   );
   const { addCategory } = useContext(CategoriesContext);
   const [label, setLabel] = useState("");
   const [value, setValue] = useState(0);
+  const [isRecurring, setIsRecurring] = useState(false);
 
   const [category, setCategory] = useState<string[]>([""]);
   const navigate = useNavigate();
@@ -84,6 +85,13 @@ const AddToExpenses = () => {
           return item;
         }}
       />
+      <Checkbox
+        mt={20}
+        w="40%"
+        label="Repeat Monthly (Generate for next 6 months)"
+        checked={isRecurring}
+        onChange={(e) => setIsRecurring(e.currentTarget.checked)}
+      />
       <div style={{ display: "flex", alignItems: "center", marginTop: 20 }}>
         <Button
           mr={30}
@@ -99,30 +107,76 @@ const AddToExpenses = () => {
               category[0] === ""
                 ? (category[0] = "Uncategorized")
                 : null;
-              addCategory({
-                label: category[0],
-                amount: value,
-                id: crypto.randomUUID(),
-              });
-              setAvailableCategories((prev) => {
-                // set the isused property of the available category selected to true
-                return prev.map((c) => {
-                  if (c.label === category[0]) {
-                    c.isused = "true";
-                  }
-                  return c;
+
+              const recurringGroupId = isRecurring ? crypto.randomUUID() : undefined;
+
+              if (isRecurring) {
+                const recurringElements = [];
+                const today = new Date();
+
+                for (let i = 0; i < 6; i++) {
+                  const futureDate = new Date(today);
+                  futureDate.setMonth(today.getMonth() + i);
+
+                  const day = futureDate.getDate();
+                  const month = futureDate.getMonth() + 1;
+                  const year = futureDate.getFullYear();
+                  const dateStr = `${day}/${month}/${year}`;
+
+                  recurringElements.push({
+                    label: label,
+                    amount: value,
+                    id: crypto.randomUUID(),
+                    type: "Expense",
+                    dateCreated: dateStr,
+                    category: category[0],
+                    isRecurring: true,
+                    recurringGroupId: recurringGroupId,
+                    recurringMonth: i,
+                  });
+
+                  addCategory({
+                    label: category[0],
+                    amount: value,
+                    id: crypto.randomUUID(),
+                  });
+                }
+
+                setAvailableCategories((prev) => {
+                  return prev.map((c) => {
+                    if (c.label === category[0]) {
+                      c.isused = "true";
+                    }
+                    return c;
+                  });
                 });
-              });
-              // navigate back to the home page
-              navigate("/");
-              addHistoryElement({
-                label: label,
-                amount: value,
-                id: crypto.randomUUID(),
-                type: "Expense",
-                dateCreated: "",
-                category: category[0],
-              });
+
+                navigate("/");
+                addRecurringHistoryElements(recurringElements);
+              } else {
+                addCategory({
+                  label: category[0],
+                  amount: value,
+                  id: crypto.randomUUID(),
+                });
+                setAvailableCategories((prev) => {
+                  return prev.map((c) => {
+                    if (c.label === category[0]) {
+                      c.isused = "true";
+                    }
+                    return c;
+                  });
+                });
+                navigate("/");
+                addHistoryElement({
+                  label: label,
+                  amount: value,
+                  id: crypto.randomUUID(),
+                  type: "Expense",
+                  dateCreated: "",
+                  category: category[0],
+                });
+              }
             }
           }}
         >

@@ -12,6 +12,9 @@ type HistoryElement = {
   type: string;
   dateCreated: string;
   category: string;
+  isRecurring?: boolean;
+  recurringGroupId?: string;
+  recurringMonth?: number;
 };
 
 type HistoryContextType = {
@@ -19,6 +22,8 @@ type HistoryContextType = {
   setHistory: (history: HistoryElement[]) => void;
   addHistoryElement: (element: HistoryElement) => void;
   deleteHistoryElement: (id: string) => void;
+  addRecurringHistoryElements: (elements: HistoryElement[]) => void;
+  deleteRecurringGroup: (recurringGroupId: string) => HistoryElement[];
 };
 
 const HistoryContext = createContext<HistoryContextType>({
@@ -26,6 +31,8 @@ const HistoryContext = createContext<HistoryContextType>({
   setHistory: (history: HistoryElement[]) => {},
   addHistoryElement: (element: HistoryElement) => {},
   deleteHistoryElement: (id: string) => {},
+  addRecurringHistoryElements: (elements: HistoryElement[]) => {},
+  deleteRecurringGroup: (recurringGroupId: string) => [],
 });
 
 export function HistoryContextProvider({ children }: HistoryContextProps) {
@@ -57,10 +64,36 @@ export function HistoryContextProvider({ children }: HistoryContextProps) {
           id: element.id,
           dateCreated: date,
           category: element.category,
+          isRecurring: element.isRecurring,
+          recurringGroupId: element.recurringGroupId,
+          recurringMonth: element.recurringMonth,
         },
         ...prev,
       ];
     });
+  }
+
+  // adds multiple recurring history elements with specified dates
+  function addRecurringHistoryElementsHandler(elements: HistoryElement[]) {
+    setHistory((prev: HistoryElement[]) => {
+      return [...elements, ...prev];
+    });
+  }
+
+  // deletes all history elements with the same recurringGroupId
+  function deleteRecurringGroupHandler(recurringGroupId: string) {
+    const deletedElements: HistoryElement[] = [];
+    setHistory((prev) => {
+      const newHistory = prev.filter((h) => {
+        if (h.recurringGroupId === recurringGroupId) {
+          deletedElements.push(h);
+          return false;
+        }
+        return true;
+      });
+      return newHistory;
+    });
+    return deletedElements;
   }
 
   // takes in an ID and deletes the history element with that ID
@@ -75,6 +108,8 @@ export function HistoryContextProvider({ children }: HistoryContextProps) {
     setHistory: setHistoryHandler,
     addHistoryElement: addHistoryElementHandler,
     deleteHistoryElement: deleteHistoryElementHandler,
+    addRecurringHistoryElements: addRecurringHistoryElementsHandler,
+    deleteRecurringGroup: deleteRecurringGroupHandler,
   };
 
   return (
