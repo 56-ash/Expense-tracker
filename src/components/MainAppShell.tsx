@@ -16,6 +16,7 @@ import { CgCalculator } from "react-icons/cg";
 import { AiOutlineHome } from "react-icons/ai";
 import { MdAttachMoney } from "react-icons/md";
 import { BsBarChartLine, BsPlusCircle } from "react-icons/bs";
+import { FiUpload } from "react-icons/fi";
 import NavigationLink from "./NavigationLink";
 import DarkLightThemeButton from "./DarkLightThemeButton";
 import HomePage from "../pages/HomePage";
@@ -23,6 +24,7 @@ import AddBudgetPage from "../pages/AddBudgetPage";
 import AddExpensePage from "../pages/AddExpensePage";
 import { useLocalStorage } from "@mantine/hooks";
 import DisplayCategoriesPage from "../pages/DisplayCategoriesPage";
+import ImportExportPage from "../pages/ImportExportPage";
 
 type HistoryElement = {
   id: string;
@@ -91,6 +93,11 @@ const MainAppShell = () => {
                   icon={<BsBarChartLine />}
                   link="/categories"
                 />
+                <NavigationLink
+                  label="Import / Export Data"
+                  icon={<FiUpload />}
+                  link="/import-export"
+                />
               </Navbar>
             }
             header={
@@ -137,12 +144,12 @@ const MainAppShell = () => {
               </Header>
             }
           >
-            {/* Handle Routing */}
             <Routes>
               <Route path="/" element={<HomePage />} />
               <Route path="/newExpense" element={<AddExpensePage />} />
               <Route path="/newBudget" element={<AddBudgetPage />} />
               <Route path="/categories" element={<DisplayCategoriesPage />} />
+              <Route path="/import-export" element={<ImportExportPage />} />
             </Routes>
           </AppShell>
         </BrowserRouter>
