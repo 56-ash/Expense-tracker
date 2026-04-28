@@ -44,6 +44,55 @@ const ImportExport = () => {
   const [importMessage, setImportMessage] = useState("");
   const { exportData, importData } = useContext(ImportExportContext);
 
+  const validateImportData = (data: unknown): data is ExportData => {
+    if (!data || typeof data !== "object") return false;
+    const obj = data as Record<string, unknown>;
+
+    if (typeof obj.version !== "string") return false;
+    if (typeof obj.exportedAt !== "string") return false;
+
+    if (!Array.isArray(obj.availableCategories)) return false;
+    for (const cat of obj.availableCategories) {
+      if (
+        typeof cat !== "object" ||
+        typeof cat.label !== "string" ||
+        typeof cat.value !== "string" ||
+        typeof cat.isused !== "string"
+      ) {
+        return false;
+      }
+    }
+
+    if (!Array.isArray(obj.categories)) return false;
+    for (const cat of obj.categories) {
+      if (
+        typeof cat !== "object" ||
+        typeof cat.label !== "string" ||
+        typeof cat.id !== "string" ||
+        typeof cat.amount !== "number"
+      ) {
+        return false;
+      }
+    }
+
+    if (!Array.isArray(obj.history)) return false;
+    for (const item of obj.history) {
+      if (
+        typeof item !== "object" ||
+        typeof item.id !== "string" ||
+        typeof item.label !== "string" ||
+        typeof item.amount !== "number" ||
+        typeof item.type !== "string" ||
+        typeof item.dateCreated !== "string" ||
+        typeof item.category !== "string"
+      ) {
+        return false;
+      }
+    }
+
+    return true;
+  };
+
   const handleExport = () => {
     exportData();
   };
@@ -63,7 +112,13 @@ const ImportExport = () => {
     reader.onload = (e) => {
       try {
         const content = e.target?.result as string;
-        const data: ExportData = JSON.parse(content);
+        const data = JSON.parse(content);
+
+        if (!validateImportData(data)) {
+          setImportStatus("error");
+          setImportMessage("文件格式不正确：缺少必需的字段或数据类型错误。请确保选择的是本应用导出的 JSON 文件。");
+          return;
+        }
 
         setPendingImportData(data);
         setImportModalOpen(false);
