@@ -4,10 +4,10 @@ import MainAppShell from "./components/MainAppShell";
 import { AvailableCategoriesContextProvider } from "./store/AvailableCategoriesContext";
 import { CategoriesContextProvider } from "./store/CategoriesContext";
 import { HistoryContextProvider } from "./store/HistoryContext";
+import { ImportExportContextProvider } from "./store/ImportExportContext";
 
 export default function App() {
   return (
-    // Global styles
     <MantineProvider
       theme={{
         fontFamily: "open-sans",
@@ -16,11 +16,12 @@ export default function App() {
       }}
     >
       <Paper>
-        {/* Contexts */}
         <AvailableCategoriesContextProvider>
           <HistoryContextProvider>
             <CategoriesContextProvider>
-              <MainAppShell />
+              <ImportExportContextProvider>
+                <MainAppShell />
+              </ImportExportContextProvider>
             </CategoriesContextProvider>
           </HistoryContextProvider>
         </AvailableCategoriesContextProvider>
